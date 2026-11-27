@@ -1,0 +1,21 @@
+name: build-windows-exe
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyinstaller
+      - run: python -m PyInstaller --noconfirm --clean --onedir --uac-admin --name DiskRecover disk_recover_tool.py
+      - run: Compress-Archive -Path dist\DiskRecover -DestinationPath DiskRecover-win64.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiskRecover-win64
+          path: DiskRecover-win64.zip
